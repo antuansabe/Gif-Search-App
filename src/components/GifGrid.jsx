@@ -17,7 +17,7 @@ export function GifGrid({ category }) {
           target="_blank" rel="noopener noreferrer" style={{color:'inherit',textDecoration:'underline'}}>
           Buscar «{category}» en GIPHY (nueva pestaña)
         </a>
-      </div>
+      </div>}
       {!loading && !error && data.length === 0 && (
         <p role="status">No encontramos GIFs. Prueba otra búsqueda.</p>
       )}
