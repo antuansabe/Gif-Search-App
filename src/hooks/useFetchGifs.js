@@ -1,27 +1,26 @@
-import { useState, useEffect } from 'react'
-import { getGifs }  from '../helpers/getGifs';
+import { useEffect, useState } from 'react';
+import { getGifs } from '../helpers/getGifs';
 
-export const useFetchGifs = ( category ) => {
-    
-    const [state, setstate] = useState({ 
-    data: [],
-    loading: true
-    });
+export function useFetchGifs(category) {
+  const [state, setState] = useState({ data: [], loading: true, error: '' });
 
+  useEffect(() => {
+    const request = new AbortController();
+    getGifs(category, request.signal).then(
+      (data) => {
+        if (!request.signal.aborted) setState({ data, loading: false, error: '' });
+      },
+      (error) => {
+        if (!request.signal.aborted) {
+          const message = error instanceof TypeError
+            ? 'No se pudo conectar con GIPHY. Revisa tu conexión e intenta de nuevo.'
+            : error.message;
+          setState({ data: [], loading: false, error: message });
+        }
+      },
+    );
+    return () => request.abort();
+  }, [category]);
 
-    useEffect( () => {
-        
-        getGifs( category )
-        .then( imgs => {
-            setstate({
-                data: imgs,
-                loading: false
-            })
-        } )
-
-    }, [ category ])
-
-    
-
-    return state;  // {   data: [], loading: true}
-    }
+  return state;
+}
